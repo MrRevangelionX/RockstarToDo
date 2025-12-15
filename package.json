@@ -1,0 +1,32 @@
+{
+  "name": "rockstartd-todo",
+  "version": "1.0.0",
+  "description": "RockstarTD - Sistema de gestión de tareas tipo Trello",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "express",
+    "mysql",
+    "trello",
+    "kanban",
+    "ejs"
+  ],
+  "author": "revangelionx",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "5.1.1",
+    "body-parser": "2.2.1",
+    "cors": "2.8.5",
+    "dotenv": "16.3.1",
+    "ejs": "3.1.9",
+    "express": "4.18.2",
+    "express-session": "1.17.3",
+    "mysql2": "3.6.5"
+  },
+  "devDependencies": {
+    "nodemon": "3.0.2"
+  }
+}

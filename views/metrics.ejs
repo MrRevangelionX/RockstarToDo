@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métricas - RockstarTD</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .metrics-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .metrics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #334155;
+        }
+
+        .metrics-header h2 {
+            font-size: 2rem;
+            color: #f1f5f9;
+        }
+
+        .btn-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-back:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-card h3 {
+            color: #f1f5f9;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .stats-table {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-table h3 {
+            color: #f1f5f9;
+            font-size: 1.25rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid #334155;
+            background: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #0f172a;
+        }
+
+        th,
+        td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        tbody tr:hover {
+            background: #334155;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        .metric-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #065f46;
+            color: #10b981;
+        }
+
+        .badge-warning {
+            background: #78350f;
+            color: #fbbf24;
+        }
+
+        .badge-info {
+            background: #1e3a8a;
+            color: #60a5fa;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th,
+            td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>RockstarTD</h1>
+            <div class="user-menu">
+                <div class="user-info">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>
+                        <%= user.username %>
+                    </span>
+                </div>
+                <a href="/logout" class="btn-logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Salir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="metrics-container">
+        <div class="metrics-header">
+            <h2>📊 Dashboard de Métricas</h2>
+            <a href="/" class="btn-back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Volver al Tablero
+            </a>
+        </div>
+
+        <div class="charts-grid">
+            <!-- Gráfico 1: Tiempo Promedio de Completación -->
+            <div class="chart-card">
+                <h3>⏱️ Tiempo Promedio de Completación (Horas)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="avgTimeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico 2: Tareas Completadas Este Mes -->
+            <div class="chart-card">
+                <h3>✅ Tareas Completadas Este Mes</h3>
+                <div class="chart-wrapper">
+                    <canvas id="completedMonthChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico 3: Distribución de Tareas por Estado -->
+            <div class="chart-card">
+                <h3>📋 Distribución de Tareas por Estado</h3>
+                <div class="chart-wrapper">
+                    <canvas id="taskDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Estadísticas Detalladas -->
+        <div class="stats-table">
+            <h3>📈 Estadísticas Detalladas por Usuario</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Por Hacer</th>
+                        <th>En Progreso</th>
+                        <th>Completadas</th>
+                        <th>Completadas (Mes)</th>
+                        <th>Tiempo Promedio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% metrics.forEach(metric=> { %>
+                        <tr>
+                            <td><strong>
+                                    <%= metric.username %>
+                                </strong></td>
+                            <td><span class="metric-badge badge-info">
+                                    <%= metric.tasks_todo || 0 %>
+                                </span></td>
+                            <td><span class="metric-badge badge-warning">
+                                    <%= metric.tasks_in_progress || 0 %>
+                                </span></td>
+                            <td><span class="metric-badge badge-success">
+                                    <%= metric.tasks_completed || 0 %>
+                                </span></td>
+                            <td class="metric-value">
+                                <%= metric.tasks_completed_this_month || 0 %>
+                            </td>
+                            <td class="metric-value">
+                                <%= metric.avg_completion_time_hours ? Math.round(metric.avg_completion_time_hours)
+                                    + ' hrs' : 'N/A' %>
+                            </td>
+                        </tr>
+                        <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // Preparar datos
+        const metrics = <% - JSON.stringify(metrics) %>;
+        const usernames = metrics.map(m => m.username);
+        const avgTimes = metrics.map(m => m.avg_completion_time_hours || 0);
+        const completedMonth = metrics.map(m => m.tasks_completed_this_month || 0);
+        const tasksTodo = metrics.map(m => m.tasks_todo || 0);
+        const tasksInProgress = metrics.map(m => m.tasks_in_progress || 0);
+        const tasksCompleted = metrics.map(m => m.tasks_completed || 0);
+
+        // Configuración de colores
+        const colors = {
+            primary: '#3b82f6',
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444',
+            info: '#06b6d4'
+        };
+
+        // Gráfico 1: Tiempo Promedio de Completación
+        new Chart(document.getElementById('avgTimeChart'), {
+            type: 'bar',
+            data: {
+                labels: usernames,
+                datasets: [{
+                    label: 'Horas Promedio',
+                    data: avgTimes,
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: '#334155' }
+                    },
+                    x: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Gráfico 2: Tareas Completadas Este Mes
+        new Chart(document.getElementById('completedMonthChart'), {
+            type: 'doughnut',
+            data: {
+                labels: usernames,
+                datasets: [{
+                    data: completedMonth,
+                    backgroundColor: [
+                        colors.primary,
+                        colors.success,
+                        colors.warning,
+                        colors.danger,
+                        colors.info
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#94a3b8', padding: 15 }
+                    }
+                }
+            }
+        });
+
+        // Gráfico 3: Distribución de Tareas por Estado
+        new Chart(document.getElementById('taskDistributionChart'), {
+            type: 'bar',
+            data: {
+                labels: usernames,
+                datasets: [
+                    {
+                        label: 'Por Hacer',
+                        data: tasksTodo,
+                        backgroundColor: colors.info,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'En Progreso',
+                        data: tasksInProgress,
+                        backgroundColor: colors.warning,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Completadas',
+                        data: tasksCompleted,
+                        backgroundColor: colors.success,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#94a3b8', padding: 15 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stacked: false,
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: '#334155' }
+                    },
+                    x: {
+                        stacked: false,
+                        ticks: { color: '#94a3b8' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
